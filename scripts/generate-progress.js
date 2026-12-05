@@ -70,9 +70,11 @@ function pixelWord(word, x0, y0, cell) {
   const sq = cell - 1;
   const maxAsc = Math.max(0, ...[...word].map(ch => (PX[ch] && PX[ch].asc) || 0));
   let out = "", x = x0;
-  for (const ch of word) {
+  for (const [index, ch] of [...word].entries()) {
     const g = PX[ch];
     if (!g) { x += cell * 3; continue; }
+    // Tighten the narrow i against the preceding k's diagonal.
+    if (ch === "i" && word[index - 1] === "k") x -= cell * 3;
     const yOff = y0 + (maxAsc - (g.asc || 0)) * cell;
     g.r.forEach((row, ri) => [...row].forEach((c, ci) => {
       if (c === "x") out += `<rect class="ink" x="${x + ci * cell}" y="${yOff + ri * cell}" width="${sq}" height="${sq}"/>`;
